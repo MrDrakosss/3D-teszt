@@ -1,0 +1,358 @@
+.lake {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  background: linear-gradient(to bottom, var(--sky-top) 0%, var(--sky) 30%, #0b1420 52%, var(--lake) 62%);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.lake__zoom {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 50%;
+}
+
+.lake__layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/*
+ * Parallax layers are promoted only while the lake is idle. During the ×6 zoom they are
+ * painted into the lake layer instead: a promoted layer would be rasterised at up to
+ * six times its size and keep that raster afterwards, which runs the GPU out of tile
+ * memory (missing textures, flicker) after a round trip.
+ */
+.lake__parallax {
+  position: absolute;
+  inset: 0;
+}
+
+.lake.is-active .lake__parallax {
+  will-change: transform;
+}
+
+.lake__artboard {
+  position: absolute;
+}
+
+.lake__artboard img,
+.lake__artboard picture,
+.front-art,
+.front-raster {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.lake__artboard img {
+  object-fit: cover;
+}
+
+.front-raster {
+  opacity: 0;
+  transition: opacity 0.4s var(--ease-out);
+}
+
+.front-raster.is-painted {
+  opacity: 1;
+}
+
+.lake--letterboxed .lake__back .lake__artboard {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 12%, #000 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 12%, #000 100%);
+}
+
+/* Headline: between back and front, so the roofs cover its lower part */
+.headline {
+  position: absolute;
+  left: 0;
+  overflow: visible;
+}
+
+.headline__text {
+  font-family: var(--font-display);
+  font-weight: 900;
+  fill: #fff;
+  text-transform: uppercase;
+  font-kerning: normal;
+}
+
+.lake:not(.is-ready) .headline {
+  opacity: 0;
+}
+
+.headline--reflection {
+  display: block;
+  transform: scaleY(-1);
+  opacity: 0;
+}
+
+/* Hotspot: the lantern by the central house's door */
+.hotspot {
+  position: absolute;
+  z-index: 2;
+  width: 48px;
+  height: 48px;
+  margin: -24px 0 0 -24px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  pointer-events: auto;
+  cursor: pointer;
+  opacity: 0;
+}
+
+.hotspot__dot {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 11px;
+  height: 11px;
+  margin: -5.5px 0 0 -5.5px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow:
+    0 0 0 2px rgba(255, 255, 255, 0.25),
+    0 0 14px 4px rgba(255, 214, 160, 0.95),
+    0 0 42px 12px rgba(255, 170, 90, 0.55);
+  transition: transform 0.4s var(--ease-out);
+}
+
+.hotspot__ring {
+  position: absolute;
+  inset: 6px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.85);
+  animation: hotspot-pulse 2.2s var(--ease-out) infinite;
+}
+
+.hotspot:hover .hotspot__dot,
+.hotspot:focus-visible .hotspot__dot {
+  transform: scale(1.35);
+}
+
+.hotspot:focus-visible {
+  outline-offset: 4px;
+  border-radius: 50%;
+}
+
+@keyframes hotspot-pulse {
+  0% {
+    transform: scale(0.35);
+    opacity: 0.95;
+  }
+  80%,
+  100% {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+}
+
+/* Close-up plate shown during the zoom */
+.lake__closeup {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  opacity: 0;
+  visibility: hidden;
+  will-change: transform, opacity;
+  pointer-events: none;
+  --mask-r: 30%;
+  --mask-x: 50%;
+  --mask-y: 50%;
+  -webkit-mask-image: radial-gradient(circle at var(--mask-x) var(--mask-y), #000 var(--mask-r), transparent calc(var(--mask-r) + 28%));
+  mask-image: radial-gradient(circle at var(--mask-x) var(--mask-y), #000 var(--mask-r), transparent calc(var(--mask-r) + 28%));
+}
+
+.lake__closeup picture,
+.lake__closeup img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 50%;
+}
+
+/* Chrome */
+.lake-chrome {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.lake-chrome a,
+.lake-chrome button {
+  pointer-events: auto;
+}
+
+.lake-nav {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: var(--pad);
+  padding-bottom: 0;
+}
+
+.lake-nav__logo {
+  justify-self: start;
+  text-decoration: none;
+}
+
+.lake-nav__links ul {
+  display: flex;
+  gap: clamp(18px, 2.4vw, 36px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lake-nav__links a {
+  position: relative;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: rgba(255, 255, 255, 0.82);
+  transition: color 0.3s;
+}
+
+.lake-nav__links a::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -5px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.45s var(--ease-out);
+}
+
+.lake-nav__links a:hover {
+  color: #fff;
+}
+
+.lake-nav__links a:hover::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+.lake-nav__cta {
+  justify-self: end;
+}
+
+.lake-foot {
+  position: absolute;
+  left: var(--pad);
+  right: var(--pad);
+  bottom: var(--pad);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 420px;
+}
+
+.lake-foot__tagline {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.86);
+  text-wrap: balance;
+}
+
+.lake-foot__row {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+
+.lake-foot__hint,
+.lake-foot__skip {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.7);
+  cursor: pointer;
+  transition: color 0.3s;
+}
+
+.lake-foot__hint:hover,
+.lake-foot__skip:hover {
+  color: #fff;
+}
+
+.lake-foot__mouse {
+  position: relative;
+  width: 16px;
+  height: 24px;
+  border: 1.5px solid currentColor;
+  border-radius: 9px;
+}
+
+.lake-foot__mouse span {
+  position: absolute;
+  left: 50%;
+  top: 5px;
+  width: 2px;
+  height: 5px;
+  margin-left: -1px;
+  border-radius: 2px;
+  background: currentColor;
+  animation: mouse-wheel 1.8s var(--ease-in-out) infinite;
+}
+
+@keyframes mouse-wheel {
+  0% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  70% {
+    transform: translateY(7px);
+    opacity: 0;
+  }
+  100% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+}
+
+@media (max-width: 900px) {
+  .lake-nav {
+    grid-template-columns: 1fr auto;
+  }
+
+  .lake-nav__links {
+    display: none;
+  }
+}
+
+@media (max-width: 520px) {
+  .lake-nav__cta {
+    height: 36px;
+    padding: 0 14px;
+    font-size: 11px;
+  }
+
+  .lake-foot__tagline {
+    font-size: 14px;
+  }
+}
